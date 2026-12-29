@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "vnbot-ai-sales-crm-pro",
-  "version": "3.0.0-rc.3",
-  "description": "Cài trợ lý bán hàng trong 5 bước. Chọn nhanh hoặc Drive, thiết lập Bàn bán hàng và hoàn thiện Chỉ dẫn, Mục đích riêng cho từng trợ lý.",
+  "version": "3.0.0-rc.4",
+  "description": "Nhắn “Cài cho chị” để đón trợ lý mới. Chọn nơi làm việc, giao nhiệm vụ, cùng học qua 5 chặng rồi nhận hồ sơ và Bàn bán hàng.",
   "author": {
     "name": "AIKING Group"
   },

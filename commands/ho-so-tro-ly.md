@@ -26,7 +26,7 @@ Chỉ gửi cho chủ trong chat, không phát ra kênh khách. Một lần khi 
 - Cài mới, cả hai ô đã xác minh và đủ 5 bước theo lựa chọn của chủ, dùng mẫu sau với đúng tên và trạng thái thực tế.
 
 🎉 Chúc mừng [shop] đã có [tên trợ lý] – trợ lý ruột của sếp!
-🏅 5/5 · [tên trợ lý] đã nhận việc. [Hai việc đã thiết lập]. [Một câu đùa ngắn theo ngành, ví dụ với shop quà tặng “Sếp gói quà, em gói gọn lựa chọn cho khách 😄”].
+🏅 5/5 · [Hai việc đã thiết lập]. [Một câu đùa theo ngành, ví dụ “Sếp gói quà, em gói gọn lựa chọn cho khách 😄”]
 [Trạng thái trả lời khách theo kênh, nếu chưa kiểm tra thì nói chưa xác minh.]
 Sếp thử giao em việc đầu tiên nhé: “[Một câu thử theo ngành, chỉ yêu cầu soạn nháp]”.
 
