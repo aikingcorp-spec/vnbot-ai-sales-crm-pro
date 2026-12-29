@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "vnbot-ai-sales-crm-pro",
-  "version": "3.0.0-rc.1",
+  "version": "3.0.0-rc.2",
   "description": "Cài cho chị trợ lý bán hàng trong VNBot. Chọn nhanh hoặc thêm Drive, hướng dẫn 5 bước, quản lý danh mục và kiến thức trên một Trang.",
   "author": {
     "name": "AIKING Group"
