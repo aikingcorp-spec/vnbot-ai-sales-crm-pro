@@ -6,11 +6,11 @@ const read = p=>readFileSync(new URL("../"+p,import.meta.url),"utf8").replaceAll
 const command = n=>read("commands/"+n+".md");
 const jsx = read("page/ban-hang.jsx");
 
-test("Plugin has eight owner commands and six sales skills with unique names",()=>{
+test("Plugin has nine owner commands and six sales skills with unique names",()=>{
   const seen=new Set();
   for(const dir of ["commands","skills"]){
     const entries=readdirSync(new URL("../"+dir,import.meta.url)).filter(x=>!x.startsWith("."));
-    assert.equal(entries.length,dir==="commands"?8:6);
+    assert.equal(entries.length,dir==="commands"?9:6);
     for(const x of entries){
       const text=read(dir+"/"+x+(dir==="skills"?"/SKILL.md":""));
       assert.match(text,/^---\n(?:name: [^\n]+\n)?description: .+\n---\n/);
@@ -37,7 +37,11 @@ test("Shop image command keeps separate rights and seller uses file by name",()=
   for(const term of ["shop_care","shop_setup","20 tệp","read_every_reply","chỉ lập bản nháp","Chỉ Trang","Cho khách"])assert(instructions.includes(term),term);
   const skill=read("skills/product-advisor/SKILL.md");
   assert.match(skill,/send_shop_file với \{"file":/);
-  assert.doesNotMatch(skill,/https?:\/\/|shop_setup|make_customer_image/);
+  assert.doesNotMatch(skill,/https?:\/\/|shop_setup/);
+  const [real,illustration]=skill.split("## Minh họa theo yêu cầu");
+  assert.doesNotMatch(real,/make_customer_image/);
+  assert.match(illustration,/make_customer_image/);
+  assert.match(illustration,/Không thay ảnh thật bằng ảnh dựng/);
   assert.match(skill,/chỉ gọi một lần/);
 });
 test("Embedded page equals JSX and reads only declared collections",()=>{

@@ -1,6 +1,8 @@
 ---
 description: Dùng khi chủ shop nói kết nối Google Drive, thêm Drive, tạo kho Drive, lưu lâu dài, chuyển từ nhanh sang Drive hoặc sắp xếp tài liệu.
 ---
+Khi mô phỏng, chỉ trao đổi trên dữ liệu giả trong chat. Không đọc dữ liệu thật, gọi công cụ, lưu, kết nối hay gửi.
+
 Chỉ làm trong chat riêng với chủ, xác nhận shop và tài khoản. Giải thích Drive lưu bản gốc và bản làm việc. Bot tiếp khách đọc bản đã duyệt ở VNBot, không tự dò Drive. Việc kết nối không mở thêm dung lượng guide.
 ## Hướng dẫn từng bước
 Nếu chủ đã chọn Drive, tiếp tục ngay. Nếu chỉ hỏi về Drive thì giải thích hai phương án rồi chờ chọn. Khi chưa kết nối, nói ngắn gọn từng bước theo màn hình hiện có.

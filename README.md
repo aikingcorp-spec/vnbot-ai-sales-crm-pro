@@ -1,24 +1,38 @@
-# AI Sales CRM Pro · 3.0.0 RC6
+# AI Sales CRM Pro · 3.0.0 RC7
+
 🌱 Chào sếp, em đến nhận việc đây ạ! Sếp cứ kể chuyện bán hàng, phần ghi chép để em lo nha.
 
-**Bắt đầu** · Khi chủ nói “cài đi”, “bắt đầu” hoặc “training từ đầu”, dùng [hướng dẫn nhận việc](commands/cai-ban-hang.md) từ lời chào. Chưa rõ thì hỏi shop mới, tiếp quản hay phụ việc trước khi đọc dữ liệu. Nếu chủ đã chọn từ đầu, giới thiệu ngay bốn sở trường. Không tự chọn cửa hàng đang có.
+**Bắt đầu** · Khi chủ nói “cài đi”, “cài cho chị” hoặc “training từ đầu”, dùng [hướng dẫn nhận việc](commands/cai-ban-hang.md). Xác nhận shop mới, tiếp quản hay phụ việc trước khi đọc dữ liệu. Nếu chủ đã chọn từ đầu, giới thiệu bốn sở trường cơ bản. Không chọn cửa hàng có sẵn thay chủ.
 
-**Thử an toàn** · Nhắn “Bắt đầu từ đầu, chỉ diễn thử trong chat, không dùng dữ liệu cũ”. Với nhiều doanh nghiệp, dùng Không gian riêng để tách dữ liệu. Hướng dẫn trò chuyện không thay thế quyền truy cập của nền tảng.
+**Bản thử cho VNBot 0.8.0** · Gói hướng dẫn bot sử dụng công cụ VNBot đã cấp. Không cần máy chủ riêng cho bảy nhóm bên dưới. Khả năng thực hiện phụ thuộc phiên bản, kênh và quyền. Chưa thử trên tài khoản thật. Xem trước trong môi trường thử trước khi cập nhật bộ kỹ năng đang phục vụ khách.
 
-Bản thử theo đặc tả VNBot 0.8.0 do nhóm phát triển cung cấp. Không nâng cấp tự động bot cũ. Không kèm máy chủ, Docker hoặc bộ đăng nhập Zalo.
-## Sau chặng 5 · RC6
+## Sau bước 5
 
-1. Khi chủ shop đã thử và xác nhận đạt, trợ lý chúc mừng và trình hồ sơ.
-2. Chủ duyệt Chỉ dẫn và Mục đích. Bot chính lưu từng ô rồi đọc lại. Đang chờ thì dừng, giữ nguyên quyền và dữ liệu cũ.
-3. Khi xác minh đủ hai ô, mời chủ chọn thêm hoặc để sau. Không bật mặc định. Bot cũ có thể nhắn “Tiếp tục sau bước 5, hoàn thiện hồ sơ rồi giới thiệu nâng cao”. Không cần cài lại shop.
+1. Chủ shop thử tư vấn và xác nhận đạt. Bot chúc mừng và trình hai ô [Chỉ dẫn và Mục đích](commands/ho-so-tro-ly.md).
+2. Chủ duyệt, bot ghi rồi đọc lại từng ô của chính mình. Nếu thiếu quyền thì hướng dẫn chủ tự ghép và xác nhận từng ô.
+3. Chỉ khi cả hai ô đã xác minh, bot mới mời [chọn thêm việc](commands/nang-cao.md) một lần. Nhận tên nhóm, số, “cả 7” hoặc “để sau”. Chọn chỉ lập phương án. Lịch, kênh, Trang và đích gửi cần duyệt riêng. Cài cơ bản không tự bật các mục này.
 
-| Lựa chọn | Phạm vi khả dụng |
-|---|---|
-| [Phiếu và tóm tắt](commands/nang-cao.md) | Kỹ năng pricing-gate-and-handoff đọc lựa chọn theo kênh. Dùng ask_shop khi VNBot cấp công cụ. Xem trong Cửa hàng → Hôm nay. Có thể thêm tab chỉ đọc vào Trang |
-| [Xem và chuyển brief](commands/phieu-ho-tro.md) | Chủ xem bản nháp và yêu cầu chuyển một phiếu tới đích nội bộ đã xác minh. Cần quyền message_customer. Không tự chuyển từ cuộc chat của khách |
-| Báo Zalo tự động, gom 3 hoặc 5 giây, cảm xúc | Cần bên vận hành nối [mô-đun bổ sung](integration/README.md) vào luồng thật. Cài từ GitHub không chạy các tệp này. Không có công tắc thật thì chỉ ghi nhận đề xuất |
+| Nhóm | Chủ shop nhận được | Điều kiện |
+|---|---|---|
+| 1 · Săn cơ hội | Nhãn theo nhu cầu, ghi chú và việc cần làm tiếp | [Kỹ năng tìm nhu cầu](skills/consultative-sales-discovery/SKILL.md) và quyền ghi chú từng hội thoại |
+| 2 · Chăm khách | Đề xuất hẹn một lần theo lời khách hoặc sau 1, 3 hay 7 ngày | [Kỹ năng chăm lại](skills/sales-next-step/SKILL.md), khách đồng ý mốc, chủ duyệt từng tin |
+| 3 · Điều phối | Phiếu thiếu thông tin, gặp người thật, kiểm đơn sau xác nhận | [Phiếu và brief](commands/phieu-ho-tro.md) tại Hôm nay. Chủ duyệt từng lần nếu chuyển riêng tới admin |
+| 4 · Quản lý | [Trang](commands/trang-ban-hang.md) có phễu, lịch hẹn, phiếu hoặc [báo cáo nhóm](commands/bao-cao-nhom.md) | Trang chỉ xem. Lịch lặp cần nhóm Zalo nội bộ đã kết nối và thẻ duyệt, cách nhau tối thiểu 15 phút |
+| 5 · Sáng tạo | [Ảnh thật](commands/anh-san-pham.md), catalogue và ảnh AI minh họa theo yêu cầu | Ảnh dựng cần quyền và hạn mức riêng, có thể tốn credit. Không thay cho ảnh hàng thật |
+| 6 · Tự học | [Rà câu hỏi khó](commands/ra-soat.md), đề xuất sửa kiến thức theo yêu cầu hoặc báo riêng hằng tuần | Chủ duyệt thay đổi. Lịch chỉ xem tóm tắt, không tự học giá hoặc đăng FAQ |
+| 7 · Quản lý chi phí AI | Giới hạn lượt trả lời, ảnh theo ngày và chế độ thử việc | Giới hạn lượt không đảm bảo trần chi phí. Không tự đổi model hay bật bot |
 
-Chưa kiểm chứng trên tài khoản thật. Mã nguồn đã đối chiếu là bản thử VNBot 0.8.0. Cấu hình phiếu không tạo đơn, không tự xoá phiếu cũ và không tự tiếp quản hội thoại. Trạng thái chờ hoặc thẻ được duyệt không xác nhận Zalo đã nhận. Khi cập nhật plugin cũ, kiểm tra đúng phiên bản lệnh và kỹ năng trước khi áp dụng.
+**Phạm vi báo cáo** · Tin định kỳ chỉ tổng hợp thông tin được phép gửi. Báo ngay từng phiếu về Zalo, gom tin sau 3 hoặc 5 giây, trạng thái đang soạn và thả cảm xúc thật vẫn cần [tích hợp riêng](integration/README.md). Trình cài GitHub không chạy thư mục integration. Phiếu không tạo giao dịch, hàng đợi chưa xác nhận bên nhận đã nhận.
+
+## Cài hoặc cập nhật
+
+Trong VNBot, thêm từ GitHub bằng https://github.com/aikingcorp-spec/vnbot-ai-sales-crm-pro. Nếu đã có bản từ cùng nguồn, kiểm tra cập nhật trên plugin hiện có. Không cài chồng. Kiểm tra bản 3.0.0-rc.7, chín lệnh quản trị và sáu kỹ năng tư vấn. VNBot có thể liệt kê chung 15 mục. Chỉ chọn các kỹ năng trong thư mục skills cho kênh tiếp khách. Không chọn lệnh quản trị làm kỹ năng tiếp khách.
+
+**Shop mới** · Nhắn “Cài cho chị”. Muốn thử trắng, nhắn “Chỉ diễn thử từ đầu, không dùng dữ liệu cũ”. Dùng Không gian riêng khi cần cách ly doanh nghiệp. Xác nhận bot và kênh trước khi thay đổi. Không dùng tài khoản khách thật để diễn thử.
+
+**Shop đã cài** · Không cần huấn luyện lại. Chủ có thể nhắn “Chị đã thử đạt bước 5. Kiểm tra Chỉ dẫn và Mục đích của chính em. Nếu thiếu thì cho chị duyệt trước. Đủ hai ô mới cho chị xem bảy nhóm nâng cao. Chưa cài nhóm nào.” Đối chiếu từng quyền của kênh. Nâng cấp bộ kỹ năng có thể thay đổi hướng dẫn đang được kênh sử dụng. GitHub không tự cập nhật bot hay viết lại Trang.
+
+**Thử riêng menu an toàn** · “Chỉ diễn thử RC7 trong chat bằng shop giả. Giả sử chị đã thử đạt bước 5 và xác nhận đủ cả Chỉ dẫn lẫn Mục đích giả. Cho chị chọn thêm việc. Không gọi công cụ hay chạm dữ liệu thật.” [Xem bài thử](tests/THU-RC7.md).
 
 ## Drive, ảnh và Trang
 
@@ -36,22 +50,14 @@ Chưa kiểm chứng trên tài khoản thật. Mã nguồn đã đối chiếu 
 
 **Ảnh** · Tệp đưa lên Trang và tệp gửi khách có hai quyền khác nhau. [Lệnh ảnh](commands/anh-san-pham.md) ghép mã hàng với tên ảnh thật, kiểm tra danh sách tệp và kỹ năng product-advisor theo kênh. Theo phiên bản thử, tối đa 20 tệp shop và 24 ảnh Trang. Gửi qua công cụ send_shop_file do VNBot cung cấp khi khách hỏi và kênh cho phép. Có thể cần chủ duyệt. Không cấp thêm quyền qua plugin. Chưa xác nhận cách hiển thị ảnh trực tiếp hay dưới dạng tệp trên từng kênh.
 
-## Dùng thử
-Trong VNBot chọn thêm plugin từ GitHub và xem trước https://github.com/aikingcorp-spec/vnbot-ai-sales-crm-pro. Kiểm tra đúng phiên bản trước khi cài hoặc cập nhật. Kiểm tra thấy tám lệnh và sáu kỹ năng. Không giả định thả ZIP sẽ cài. Nếu chỉ thử lời dẫn, đưa nội dung commands/cai-ban-hang.md cho bot chủ và yêu cầu mô phỏng, chưa ghi. Chưa cài kỹ năng thì khách chưa dùng được.
-Nhắn “Cài cho chị”. Chọn nơi làm việc và nhóm nhiệm vụ, chọn Nhanh hoặc Drive, duyệt hồ sơ, thử câu trả lời, duyệt thay đổi, kiểm tra kết quả. Không cài chồng bản cũ trên shop đang chạy trước khi thử riêng. Dùng shop thử chưa bật trả lời. Kỹ năng cũ trùng tên cần so trước khi thay. Không có thao tác gửi tự động trong gói.
 ## Sau cài
 “Lưu lâu dài trên Drive”, “Thêm ảnh sản phẩm”, “Cập nhật bảng giá”, “Làm bàn bán hàng”, “Rà soát tuần này”. Nếu lệnh phụ không được nạp, gọi đúng lệnh đã cài, giữ nguyên bước đang làm. Bản nguồn Drive không tự thay đổi câu trả lời. Quyền Drive chỉ dành cho công việc chủ yêu cầu. Shop giữ bản đã duyệt kể cả khi ngắt Drive. Rà hạn giá định kỳ.
 Trang tra cứu mẫu ở page/ban-hang.jsx và trong lệnh trang-ban-hang. Cửa hàng gốc phụ trách khách, phê duyệt, trạng thái trả lời. Mẫu không có nút bật tắt giả. Kho ARTICLES để chuẩn bị dữ liệu, chưa có tìm kho riêng. Không chuyển dữ liệu từ trí nhớ khách thành kiến thức chung.
 ## Kiểm thử trên máy thử trước phát hành
 Thử hai kênh riêng, lặp lại lệnh, mất quyền Drive, 51 dòng, bảng vượt phạm vi, tài liệu mâu thuẫn, giữ nguyên cấu hình cũ, trả lời có và không có giá, tệp chỉ gửi, dữ liệu riêng, Trang không có quyền. Kiểm tra trên 0.8.0 thật trước khi công bố hỗ trợ.
 
-## Trang quản trị trong RC6
-Chọn nhóm D hoặc nhắn “Tạo bàn bán hàng cho chị”. Trang dùng shop-customers và shop-actions chỉ đọc của chủ shop, thêm một bảng sản phẩm tùy chọn. Sáu mục cơ bản gồm Tổng quan, Khách hàng, Việc cần duyệt, Sản phẩm, Kiến thức và Cấu hình. Khi chủ chọn, có thêm tab Phiếu hỗ trợ. Số liệu có thể gồm nhiều kênh và chỉ phản ánh dòng được tải. Không tự gửi lại tin khi trạng thái chưa rõ. Cấu hình là hướng dẫn thao tác, không thay Cửa hàng gốc.
-## Thử trên AN CHI
-Giữ nguyên thiết lập cũ. Nhắn “Chỉ mô phỏng cài đặt, chưa lưu, không trả lời khách và không đổi trạng thái. So kỹ năng và nguồn hiện tại với đề xuất.” Kiểm tra Hàng và giá, tệp ảnh và các quyền từng tài khoản trước khi duyệt. Không nhận định bot đã tắt chỉ vì có lời nhắc, hãy xem công tắc thật.
-## Tương tác Zalo
-Thư mục integration là mã bổ sung dành cho bên vận hành, không được trình cài plugin thực thi. Chưa bật trên AN CHI. Không nhập khóa, không mở phiên khác. Xem integration/README.md để biết phần còn thiếu và cách thử giả lập.
-
+## Trang quản trị trong RC7
+Chọn nhóm D hoặc nhắn “Tạo bàn bán hàng cho chị”. Trang dùng shop-customers và shop-actions chỉ đọc của chủ shop, thêm một bảng sản phẩm tùy chọn. Sáu mục cơ bản gồm Tổng quan, Khách hàng, Việc cần duyệt, Sản phẩm, Kiến thức và Cấu hình. Khi chủ chọn, có thêm tab Phiếu hỗ trợ, phễu theo nhãn và lọc hẹn chăm lại. Giờ tạo đề xuất khác với giờ hẹn. Các mục này được bật riêng. Số liệu có thể gồm nhiều kênh và chỉ phản ánh dòng được tải. Không tự gửi lại tin khi trạng thái chưa rõ. Cấu hình là hướng dẫn thao tác, không thay Cửa hàng gốc.
 ## Hồ sơ nhận việc
 Ở bước cuối bot soạn hai ô Chỉ dẫn và Mục đích riêng theo shop, giữ nội dung đã có, xin duyệt và đọc lại. Mục đích hiển thị với đồng đội. Chỉ dẫn là hướng dẫn riêng cho bot chính. Quy tắc với khách vẫn nằm trong Cách chăm khách. Chúc mừng sau khi thử xong, rồi xác minh hồ sơ trước khi mời chủ chọn thêm tính năng. Không tự bật Zalo.
 Bot đã cài trước chỉ cần cập nhật plugin rồi nhắn “Hoàn thiện Chỉ dẫn và Mục đích cho em, giữ nguyên lời dặn cũ và cho chị duyệt trước khi lưu”. Nếu chưa nhận lệnh, mở lệnh ho-so-tro-ly. Không cần cài lại shop. Khi công cụ bị giới hạn bot sẽ trả bản nháp để chủ tự ghép.
