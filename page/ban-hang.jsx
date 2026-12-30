@@ -1,54 +1,169 @@
 /* page-sources {"people":{"collection":"shop-customers"},"work":{"collection":"shop-actions"},"catalog":{"collection":"__ID__","fields":["code","kind","title","topic","keywords","content","price","unit","terms"]}} */
 export default function Desk(){
  const people=useCollection("people"),work=useCollection("work"),catalog=useCollection("catalog")
- const [tab,set]=useState(0),[q,search]=useState(""),[filter,select]=useState(""),[pos,move]=useState(0)
+ const shop="__SHOP__",mode="__MODE__",layout="overview",theme="pine"
+ const pictures=[]
+ const fields={code:"code",kind:"kind",title:"title",topic:"topic",keywords:"keywords",content:"content",price:"price",unit:"unit",terms:"terms"}
+ const palettes={
+  pine:["Trà xanh","#09594d","#153d37","#daf1e9","#f5f7f3","#edac59"],
+  plum:["Mận chín","#843557","#492539","#f9e4ef","#fbf6f7","#daa13e"],
+  ocean:["Biển sâu","#2255ae","#162d57","#e2ecff","#f3f6fb","#eea75a"],
+  clay:["Đất nung","#a34826","#522d22","#fae7d7","#fcf8f2","#d29d31"]
+ }
+ const [color,paint]=useState(theme),[tab,set]=useState(0),[q,search]=useState(""),[filter,select]=useState(""),[pos,move]=useState(0)
+ const [days,period]=useState(7),[picked,pick]=useState(""),[view,show]=useState(layout),[asc,sort]=useState(false)
+ const [,main,ink,tint,paper,gold]=palettes[color]||palettes.pine
  const tabs=["Tổng quan","Khách hàng","Việc cần duyệt","Sản phẩm","Kiến thức","Cấu hình"]
- const rows=x=>x.status==="ready"?x.records.map(r=>({...r.values,id:r.id})):[]
- const clients=rows(people),actions=rows(work),library=rows(catalog)
- const todo=actions.filter(x=>x.status==="pending"),risk=actions.filter(x=>["failed","unknown"].includes(x.status))
- const source=tab===1?people:tab<3?work:catalog
+ const states=["Bot đang lo","Người đang lo","Mới, chờ duyệt","Chưa trả lời","Chưa rõ"]
  const statuses={pending:"Chờ duyệt",sent:"Đã gửi",sending:"Đang gửi",scheduled:"Đã hẹn",failed:"Lỗi gửi",unknown:"Chưa rõ",declined:"Từ chối",skipped:"Đã bỏ qua",refused:"Bị chặn"}
  const types={reply:"Phản hồi",file:"Tệp",question:"Câu hỏi",delivery:"Giao hàng",discount:"Ưu đãi",image:"Hình ảnh",follow_up:"Chăm lại",new_customer:"Khách mới",other:"Khác"}
- const normalize=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d")
- function go(t,f=""){set(t);select(f);move(0);search("")}
- const opts=tab===1?["Tất cả","Chủ shop","Được giao bot","Có bước tiếp"]:tab===2?["Tất cả","Chờ duyệt","Cần kiểm tra","Đã hẹn","Đã gửi"]:tab===3?["Tất cả","Chưa có giá"]:[]
- const base=tab===0?[...todo,...risk]:tab===1?clients:tab===2?actions:library.filter(x=>x.kind===(tab===3?"SP":"HD"))
- const hits=base.filter(x=>!filter||filter==="Tất cả"||(tab===1?(filter==="Chủ shop"?x.answering==="owner":filter==="Có bước tiếp"?!!x.next_step:x.answering&&x.answering!=="owner"):tab===2?(filter==="Cần kiểm tra"?risk.includes(x):statuses[x.status]===filter):!String(x.price??"").trim())).filter(x=>normalize([x.name,x.customer,x.channel,x.label,x.need,x.next_step,x.summary,x.title,x.topic,x.content,x.keywords,x.code].join(" ")).includes(normalize(q.trim())))
- const start=pos<hits.length?pos:0
- const ink="#103f38",muted="#516963",line="1px solid #d9e4df",flex={display:"flex",alignItems:"center",flexWrap:"wrap",gap:10},between={...flex,justifyContent:"space-between"}
- const box={padding:18,border:line,borderRadius:16,background:"white",minWidth:0}
- const grid={display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,205px),1fr))",gap:12}
- const btn={font:"inherit",fontWeight:600,cursor:"pointer",padding:"9px 13px",borderRadius:10,color:ink,background:"#e8f3ee",border:"none"}
- const hint={color:muted,fontSize:13}
- const counts=[[work,todo.length,"Chờ chủ duyệt",2,"Chờ duyệt"],[work,risk.length,"Cần kiểm tra",2,"Cần kiểm tra"],[people,clients.length,"Hội thoại",1,""],[catalog,library.filter(x=>x.kind==="SP").length,"Dòng sản phẩm",3,""]]
- const info=[["Ai đang trả lời?","Cửa hàng → Khách hàng → mở hội thoại. Kiểm tra công tắc chung và riêng trước khi để bot tiếp quản."],["Quy tắc tư vấn","Cách chăm khách → chọn đúng kênh, sửa hồ sơ và kỹ năng rồi bấm Lưu. Tối đa 6 kỹ năng."],["Ảnh và bảng giá","Hàng và giá dùng bảng đã nối. Tệp chỉ để gửi. Đặt tên ảnh theo mã và kiểm tra quyền gửi."],["Nguồn tài liệu","__MODE__ · Nhắn bot chính cập nhật, đọc bản so sánh và duyệt. Không tự đồng bộ."],["Đang soạn tin","Chưa hỗ trợ trên kết nối native 0.8.0. Không gửi dòng chữ giả vào cuộc chat."],["Thả cảm xúc","Chưa hỗ trợ trên kết nối native 0.8.0. Không gửi emoji thay cho reaction."]]
- const stamp=s=>s?new Date(s).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}):""
- return <Page title="Bàn bán hàng" width="wide" lang="vi"><div style={{font:"15px/1.55 Segoe UI,Arial,sans-serif",color:ink,background:"#f3f6f2",padding:"clamp(10px,2.4vw,30px)",borderRadius:20,overflowWrap:"anywhere"}}>
- <div style={{...between,padding:"clamp(19px,3vw,34px)",color:"white",background:ink,borderRadius:18}}>
- <div><div style={{letterSpacing:2,fontSize:12,fontWeight:700,color:"#b9e5cd"}}>__SHOP__　 /　 BÀN BÁN HÀNG</div>
- <div style={{fontSize:"clamp(25px,3vw,36px)",fontWeight:650,letterSpacing:-1,marginTop:6}}>{tabs[tab]}</div>
- <div style={{color:"#d3eee1"}}>{["Ưu tiên việc cần chủ shop quyết định","Nhu cầu và bước tiếp theo","Theo dõi kết quả xử lý tại Cửa hàng","Tra cứu mã hàng và điều kiện bán","Bài hướng dẫn trong bảng đang nối","Hướng dẫn quản trị trong VNBot"][tab]}</div></div>
- <button style={{...btn,background:"#f8d78b"}} onClick={()=>go(2,"Chờ duyệt")}>Xem việc chờ duyệt →</button></div>
- <div style={{...flex,margin:"16px 0",gap:4}}>{tabs.map((t,i)=><button key={t} style={{...btn,background:tab===i?ink:"transparent",color:tab===i?"white":muted}} onClick={()=>go(i)}>{t}</button>)}</div>
- {tab===0&&<div style={grid}>{counts.map(([src,n,title,t,f],i)=><button key={title} style={{...box,font:"inherit",textAlign:"left",cursor:"pointer",color:ink,background:i===0?"#fff2d7":i===2?"#daf1e6":"white"}} onClick={()=>go(t,f)}><div style={between}><b>{title}</b>↗</div><div style={{fontWeight:700,fontSize:32}}>{src.status==="ready"?n:"—"}</div><span style={hint}>{src.status==="ready"?"Xem danh sách":src.status==="loading"?"Đang tải":"Chưa đọc được"}</span></button>)}</div>}
- {tab===5?<div style={grid}>{info.map(([name,text],i)=><div key={name} style={box}><div style={{...hint,fontWeight:700}}>0{i+1}</div><h3>{name}</h3>{text}</div>)}</div>:
- <div style={{...box,marginTop:14}}>
- {source.status!=="ready"?<p>{source.status==="loading"?"Đang tải…":"Chưa đọc được nguồn. Kiểm tra quyền chủ shop và danh sách đã nối."}</p>:<div>
- <div style={between}><b style={{fontSize:19}}>{tab===0?"Cần xử lý":"Kết quả"} · {hits.length}</b>
- <input aria-label="Tìm kiếm" placeholder={tab<3?"Tìm khách hoặc nội dung…":"Tìm mã hoặc từ khóa…"} style={{font:"inherit",padding:10,border:line,color:ink,background:"#f8faf8",borderRadius:10,width:"min(100%,300px)",boxSizing:"border-box"}} value={q} onChange={e=>{search(e.target.value);move(0)}}/></div>
- <div style={{...flex,margin:"14px 0"}}>{opts.map(f=><button key={f} onClick={()=>{select(f);move(0)}} style={{...btn,fontSize:13,background:(filter||"Tất cả")===f?"#bce7d3":"#f3f6f2"}}>{f}</button>)}</div>
- {hits.slice(start,start+8).map(x=>{
- const person=tab===1,product=tab>=3
- const name=person?x.name:product?x.title:x.customer
- const label=person?(x.answering==="owner"?"Chủ shop":x.answering||"Chưa rõ"):product?x.code:statuses[x.status]||"Chưa rõ"
- return <div key={x.id} style={{...flex,borderTop:line,padding:"15px 0",gap:14}}>
- <div style={{width:42,height:42,background:product?"#e8e8fb":"#e3f2ea",borderRadius:product?10:22,display:"grid",placeItems:"center",fontWeight:700}}>{product?x.kind:(name||"?").slice(0,1).toUpperCase()}</div>
- <div style={{flex:"1 1 190px"}}><b style={{fontSize:16}}>{name||"Chưa có tên"}</b><div style={hint}>{person?[x.channel,x.label,x.need].filter(Boolean).join(" · "):product?x.content:[types[x.kind]||"Khác",x.summary].filter(Boolean).join(" · ")}</div>
- {person&&x.next_step&&<div>Tiếp theo · {x.next_step}</div>}{product&&x.terms&&<div>{x.terms}</div>}</div>
- <div style={{textAlign:"right"}}><span style={{background:risk.includes(x)?"#ffdfdc":x.status==="pending"?"#ffedc4":"#e6f1ec",padding:"5px 10px",borderRadius:12,fontWeight:600,fontSize:13}}>{label}</span><div style={{...hint,marginTop:6}}>{tab===3?(String(x.price??"").trim()?(x.price+(x.unit?" / "+x.unit:"")):"Chưa có giá"):stamp(x.last_at||x.at)}</div></div></div>})}
- {!hits.length&&<p>{q||filter?"Không có kết quả phù hợp.":tab===0?"Không có việc cần xử lý trong dữ liệu đã tải.":"Chưa có dữ liệu trong mục này."}</p>}
- {hits.length>8&&<div style={between}><button style={btn} disabled={!start} onClick={()=>move(start-8)}>Trước</button>{start+1}–{Math.min(start+8,hits.length)} / {hits.length}<button style={btn} disabled={start+8>=hits.length} onClick={()=>move(start+8)}>Tiếp</button></div>}</div>}
- <div style={{...hint,marginTop:12}}>{tab===1?"Tên bot là phân công theo hội thoại. Kiểm tra công tắc chung ở Cửa hàng.":tab<3?"Duyệt tại Cửa hàng → Hôm nay. Nếu chưa rõ kết quả gửi, kiểm tra hội thoại trước khi gửi lại.":"Đối chiếu số dòng với Bộ sưu tập trước khi báo giá."}</div></div>}
- <div style={{...hint,marginTop:16}}>Chỉ xem · Số liệu theo các dòng đã tải. Hội thoại và việc có thể gồm nhiều tài khoản của chủ shop.</div>
+ const txt=v=>String(v??"").trim(),clean=s=>txt(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d")
+ const rows=x=>x.status==="ready"?x.records.map(r=>({...r.values,id:r.id})):[]
+ const clients=rows(people),actions=rows(work),library=rows(catalog).map(r=>{
+  const p={id:r.id}
+  for(const k of Object.keys(fields))p[k]=txt(r[fields[k]])
+  return p
+ })
+ const goods=library.filter(p=>p.kind==="SP"),articles=library.filter(p=>p.kind==="HD")
+ const ids=new Map(),assets=new Map()
+ for(const p of goods)ids.set(p.code,(ids.get(p.code)||0)+1)
+ for(const a of pictures)assets.set(a.code,assets.has(a.code)?null:a)
+ const photo=p=>{
+  const ref=assets.get(p.code)
+  return p.code&&p.title&&ids.get(p.code)===1&&ref?.title===p.title&&/^image:[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/.test(ref.src)?ref.src:""
+ }
+ const withPhoto=goods.filter(photo),gallery=[...withPhoto,...goods.filter(p=>!photo(p))].slice(0,6)
+ const detail=gallery.find(p=>p.id===picked)
+ const price=p=>p.price?p.price+(p.unit?" / "+p.unit:""):"Chưa có giá"
+ const ready=s=>s.status==="ready",warn=s=>s.status==="loading"?"Đang tải…":s.status==="unavailable"?"Chưa nối danh mục":"Không đọc được nguồn. Kiểm tra quyền và kết nối."
+ const state=p=>states.includes(p.status)?p.status:"Chưa rõ"
+ const pending=actions.filter(x=>x.status==="pending"),risk=actions.filter(x=>["failed","unknown"].includes(x.status))
+ const hasState=clients.every(p=>states.slice(0,4).includes(p.status)),waiting=clients.filter(p=>state(p)==="Chưa trả lời")
+ const colors=[main,"#5392b1",gold,"#ce5c4b","#90989d"]
+ const buckets=states.map((label,i)=>({label,n:clients.filter(p=>state(p)===label).length,bg:colors[i]}))
+ const stamp=s=>s&&Number.isFinite(Date.parse(s))?new Date(s).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}):""
+ const day=t=>Math.floor((t+7*3600000)/86400000),today=day(Date.now())
+ const known=clients.filter(p=>Number.isFinite(Date.parse(p.first_at)))
+ const chart=Array.from({length:days},(_,i)=>{
+  const index=today-days+1+i,d=new Date(index*86400000)
+  return {label:d.getUTCDate()+"/"+(d.getUTCMonth()+1),n:known.filter(p=>day(Date.parse(p.first_at))===index).length}
+ })
+ const peak=Math.max(1,...chart.map(b=>b.n))
+ const muted="#52635f",line="1px solid #dfe6e3",flex={display:"flex",alignItems:"center",flexWrap:"wrap",gap:10},between={...flex,justifyContent:"space-between"}
+ const box={padding:"clamp(14px,2vw,22px)",border:line,borderRadius:18,background:"#fff",minWidth:0}
+ const grid=n=>({display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,"+n+"px),1fr))",gap:14})
+ const btn={font:"inherit",fontSize:14,fontWeight:600,cursor:"pointer",padding:"9px 13px",borderRadius:10,color:main,background:tint,border:"none"}
+ const hint={color:muted,fontSize:13,fontWeight:400},head={fontSize:18,fontWeight:700,letterSpacing:-.4}
+ const chip=on=>({...btn,fontSize:13,background:on?main:paper,color:on?"white":ink})
+ const link={...btn,padding:"4px 0",background:"transparent"}
+ const notice=t=><div style={{...hint,padding:"20px 0"}}>{t}</div>
+ function go(t,f=""){set(t);select(f);move(0);search("");sort(false);pick("")}
+ const opts=tab===1?["Tất cả",...states,"Có bước tiếp"]:tab===2?["Tất cả","Chờ duyệt","Cần kiểm tra","Đã hẹn","Đã gửi"]:tab===3?["Tất cả","Có ảnh","Chưa có ảnh","Chưa có giá"]:[]
+ const base=tab===0?[...risk,...pending]:tab===1?clients:tab===2?actions:tab===3?goods:articles
+ const hits=base.filter(x=>!filter||filter==="Tất cả"||(tab===1?(filter==="Có bước tiếp"?!!x.next_step:state(x)===filter):tab===2?(filter==="Cần kiểm tra"?risk.includes(x):statuses[x.status]===filter):filter==="Có ảnh"?!!photo(x):filter==="Chưa có ảnh"?!photo(x):!x.price)).filter(x=>clean([x.name,x.customer,x.channel,x.label,x.need,x.next_step,x.summary,x.title,x.topic,x.content,x.keywords,x.code].join(" ")).includes(clean(q)))
+ if(asc)hits.sort((a,b)=>txt(a.name||a.customer||a.title).localeCompare(txt(b.name||b.customer||b.title),"vi"))
+ const start=pos<hits.length?pos:0,source=tab===1?people:tab<3?work:catalog
+ const counts=[[people,clients.length,"Hội thoại",1,"","Toàn bộ đã tải"],[people,waiting.length,"Chưa trả lời",1,"Chưa trả lời","Cần phản hồi"],[work,pending.length,"Chờ duyệt",2,"Chờ duyệt","Việc của chủ shop"],[work,risk.length,"Cần kiểm tra",2,"Cần kiểm tra","Lỗi hoặc chưa rõ"]]
+ const priority=risk.length?[2,"Cần kiểm tra","Kiểm tra kết quả gửi"]:pending.length?[2,"Chờ duyệt","Xem việc chờ duyệt"]:waiting.length?[1,"Chưa trả lời","Xem khách đang chờ"]:[1,"","Xem hội thoại"]
+ const picture=(p,size)=><div style={{borderRadius:12,background:tint,overflow:"hidden",width:"100%",height:size,display:"grid",alignItems:"center",textAlign:"center",color:main,fontSize:13,fontWeight:700}}>
+ {photo(p)?<Image src={photo(p)} alt={p.title||p.code} fit="contain" height={size}/>:<span>{p.code||"Chưa có ảnh"}</span>}</div>
+ const route=<div style={{...flex,gap:6,marginTop:14,borderTop:line,paddingTop:14}}>
+ {[[1,"Chưa trả lời","01","Tiếp khách"],[1,"Có bước tiếp","02","Theo dõi nhu cầu"],[2,"Chờ duyệt","03","Chờ chủ duyệt"],[2,"Đã gửi","04","Xem kết quả gửi"]].map(([t,f,n,label],i)=><button key={n} onClick={()=>go(t,f)} style={{...btn,...between,gap:6,background:tint,flex:"1 1 156px",textAlign:"left"}}>
+ <span><small>{n}　</small>{label}</span><span>{i===3?"↗":"→"}</span></button>)}</div>
+ const metrics=<div style={{...grid(135),gap:10}}>{counts.map(([s,n,label,t,f,note],i)=><button key={label} style={{...box,font:"inherit",textAlign:"left",color:ink,cursor:"pointer",padding:"15px 17px"}} onClick={()=>go(t,f)}>
+ <div style={between}><b style={{fontSize:14}}>{label}</b><span style={{color:main}}>↗</span></div>
+ <div style={{fontSize:32,fontWeight:700,letterSpacing:-1,color:i===3&&n?"#ad382c":main}}>{ready(s)&&(i!==1||hasState)?n:"—"}</div>
+ <div style={hint}>{!ready(s)?warn(s):i===1&&!hasState?"Thiếu trạng thái":note}</div></button>)}</div>
+ const charts=<div style={grid(360)}>
+ <section style={box}><div style={between}><div style={head}>Hội thoại mới</div><div style={flex}>{[7,14].map(n=><button key={n} style={chip(n===days)} onClick={()=>period(n)}>{n} ngày</button>)}</div></div>
+ {!ready(people)?notice(warn(people)):clients.length&&!known.length?notice("Chưa có ngày nhắn đầu tiên."):<>
+ <div style={{...hint,marginTop:5}}>{chart.reduce((s,b)=>s+b.n,0)} lượt nhắn lần đầu · Giờ Việt Nam</div>
+ <div style={{display:"flex",gap:days===7?9:3,marginTop:17,alignItems:"flex-end",background:"repeating-linear-gradient(to top, transparent 0px,transparent 38px,#edf1ee 38px,#edf1ee 39px)"}}>
+ {chart.map((b,i)=><div key={b.label} title={b.label+" · "+b.n} style={{flex:1,textAlign:"center",minWidth:0}}>
+ <div style={{fontSize:12,fontWeight:700}}>{b.n}</div><div style={{height:b.n?Math.max(3,108*b.n/peak):2,background:b.n?i===days-1?main:"#83b9ae":"#ccd6d3",borderRadius:"6px 6px 1px 1px",maxWidth:38,margin:"4px auto 0"}}/></div>)}</div>
+ <div style={{display:"flex",gap:days===7?9:3,marginTop:6}}>{chart.map((b,i)=><span key={b.label} style={{...hint,flex:1,textAlign:"center",whiteSpace:"nowrap",fontSize:11}}>{days===7||i%3===0?b.label:""}</span>)}</div>
+ {known.length<clients.length&&<small style={hint}>Thiếu ngày của {clients.length-known.length} hội thoại.</small>}</>}
+ </section>
+ <section style={box}><div style={head}>Ai đang chăm khách?</div>
+ {!ready(people)?notice(warn(people)):!clients.length?notice("Chưa có hội thoại để phân nhóm."):
+ <div style={{...flex,justifyContent:"space-around",gap:18,marginTop:18}}>
+ <svg width="150" height="150" viewBox="0 0 160 160" role="img" aria-label={"Tổng "+clients.length+" hội thoại"}>
+ {buckets.map((b,i)=>b.n>0&&<circle key={b.label} cx="80" cy="80" r="63" fill="none" stroke={b.bg} strokeWidth="17" pathLength="100" strokeDasharray={100*b.n/clients.length+" 100"} strokeDashoffset={-100*buckets.slice(0,i).reduce((s,v)=>s+v.n,0)/clients.length} transform="rotate(-90 80 80)"/>)}
+ <text x="80" y="82" textAnchor="middle" fontSize="32" fontWeight="700" fill={ink}>{clients.length}</text>
+ <text x="80" y="101" textAnchor="middle" fontSize="12" fill={muted}>hội thoại</text></svg>
+ <div style={{flex:"1 1 158px"}}>{buckets.map((b,i)=>(i<4||b.n>0)&&<button key={b.label} onClick={()=>go(1,b.label)} style={{...link,...between,width:"100%",color:ink,fontWeight:500,padding:"7px 0"}}><span><span style={{color:b.bg}}>●　</span>{b.label}</span><b>{b.n}</b></button>)}</div></div>}
+ </section></div>
+ const shelf=<section style={box}>
+ <div style={between}><div><div style={head}>Tủ sản phẩm</div><div style={hint}>{ready(catalog)?goods.length+" mẫu · "+withPhoto.length+" có ảnh trên Trang":"Danh mục của shop"}</div></div>
+ <button style={link} onClick={()=>go(3)}>Tất cả sản phẩm →</button></div>
+ {!ready(catalog)?notice(warn(catalog)):!goods.length?notice("Chưa có dòng sản phẩm SP. Kiểm tra Hàng và giá trong Cách chăm khách."):<>
+ <div style={{...grid(125),marginTop:15}}>{gallery.map(p=><div key={p.id} style={{...btn,cursor:"default",padding:6,border:p.id===picked?"2px solid "+main:"2px solid transparent",background:paper,color:ink,minWidth:0,textAlign:"left",display:"flex",flexDirection:"column",gap:6}}>
+ {picture(p,125)}<button style={{...link,color:ink,textAlign:"left",display:"grid",width:"100%",gap:4}} aria-expanded={p.id===picked} onClick={()=>pick(p.id===picked?"":p.id)}><b>{p.title||p.code} ›</b><span style={{color:main}}>{price(p)}</span></button></div>)}</div>
+ {detail&&<div style={{...flex,padding:14,marginTop:10,borderRadius:12,background:tint}}>
+ <div style={{flex:"1 1 200px"}}><b>{detail.code} · {detail.title}</b><div>{detail.content}</div><div style={hint}>{detail.terms}</div></div>
+ <button style={link} onClick={()=>{go(3);search(detail.code||detail.title)}}>Tra mã ↗</button></div>}
+ </>}
+ </section>
+ const numberOf=p=>{
+  const s=p.price.replace(/\s*(?:đ|₫|vnd)$/i,"").trim()
+  return /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(s)?Number(s.replace(/\./g,"")):NaN
+ }
+ const comparable=goods.filter(p=>p.unit&&Number.isSafeInteger(numberOf(p))&&numberOf(p)>0)
+ const byUnit=new Map()
+ for(const p of comparable)byUnit.set(p.unit,(byUnit.get(p.unit)||0)+1)
+ const units=[...byUnit.keys()].filter(u=>byUnit.get(u)>=2)
+ const [unit,choose]=useState("")
+ const current=units.includes(unit)?unit:units[0]
+ const prices=comparable.filter(p=>p.unit===current).sort((a,b)=>numberOf(a)-numberOf(b)).slice(0,6)
+ const comparison=prices.length>1&&<section style={box}><div style={between}><div style={head}>So sánh giá theo đơn vị</div>
+ <select aria-label="Đơn vị tính" style={btn} value={current} onChange={e=>choose(e.target.value)}>{units.map(u=><option key={u} value={u}>{u}</option>)}</select></div>
+ <div style={hint}>Tối đa 6 mẫu có giá thấp nhất theo {current} · Xem điều kiện trong Sản phẩm</div>
+ <div style={{...grid(270),marginTop:14}}>{prices.map(p=><button key={p.id} style={{...link,textAlign:"left",minWidth:0}} onClick={()=>{go(3);search(p.code||p.title)}}>
+ <div style={between}><span>{p.title||p.code}</span><b>{p.price}</b></div>
+ <div style={{height:7,background:paper,borderRadius:6,marginTop:7}}><div style={{borderRadius:6,background:main,height:7,width:(100*numberOf(p)/numberOf(prices[prices.length-1]))+"%"}}/></div>
+ </button>)}</div></section>
+ const flow=[["Chờ duyệt",pending.length,"Chờ duyệt"],["Đã hẹn",actions.filter(x=>x.status==="scheduled").length,"Đã hẹn"],["Đã gửi",actions.filter(x=>x.status==="sent").length,"Đã gửi"],["Cần kiểm tra",risk.length,"Cần kiểm tra"]]
+ const progress=<section style={box}><div style={between}><b style={head}>Tình hình xử lý</b><button style={link} onClick={()=>go(2)}>Xem nhật ký →</button></div>
+ {!ready(work)?notice(warn(work)):!actions.length?notice("Chưa có việc trong nhật ký."):<>
+ <div style={hint}>Số việc theo trạng thái · {actions.length} việc đã tải</div>
+ <div style={{display:"flex",overflow:"hidden",borderRadius:8,margin:"15px 0",height:13,background:"#edf1ef"}}>{flow.map(([label,n],i)=><div key={label} title={label+" · "+n} style={{width:(100*n/actions.length)+"%",background:[gold,colors[1],main,colors[3]][i]}}/>)}</div>
+ <div style={{...grid(135),gap:6}}>{flow.map(([label,n,f],i)=><button key={label} style={{...btn,...between,background:paper,color:ink,padding:"7px 10px"}} onClick={()=>go(2,f)}><span><span style={{color:[gold,colors[1],main,colors[3]][i]}}>● </span>{label}</span><b>{n}</b></button>)}</div>
+ {actions.length>flow.reduce((s,b)=>s+b[1],0)&&<small style={hint}>Phần xám · Các trạng thái khác</small>}</>}{route}
+ </section>
+ const titles=tab===1?["Khách hàng","Nhu cầu và bước tiếp","Tình trạng"]:tab===2||!tab?["Khách hàng","Việc cần làm","Kết quả"]:tab===3?["Sản phẩm","Mô tả và điều kiện","Giá bán"]:["Chủ đề","Nội dung","Mã"]
+ const list=<section style={box}><div style={between}>
+ <div style={head}>{tab===0?"Ưu tiên xử lý":tabs[tab]}{ready(source)?" · "+hits.length:""}</div>
+ <div style={{...flex,maxWidth:"100%"}}><input aria-label="Tìm kiếm" placeholder={tab<3?"Tìm khách hoặc nội dung…":"Tìm mã hoặc từ khóa…"} style={{font:"inherit",fontSize:14,padding:"9px 12px",border:line,color:ink,background:paper,borderRadius:10,width:"min(100%,250px)",boxSizing:"border-box"}} value={q} onChange={e=>{search(e.target.value);move(0)}}/>
+ <button style={chip(asc)} onClick={()=>{sort(!asc);move(0)}}>Tên A–Z</button></div></div>
+ {opts.length>0&&<div style={{...flex,marginTop:12,gap:5}}>{opts.map(f=><button key={f} onClick={()=>{select(f);move(0)}} style={chip((filter||"Tất cả")===f)}>{f}</button>)}</div>}
+ {!ready(source)?notice(warn(source)):!hits.length?notice(q||filter?"Không có kết quả phù hợp.":!tab?"Chưa có việc cần duyệt hoặc lỗi gửi trong nhật ký đã tải.":"Chưa có dữ liệu trong mục này."):
+ <div style={{overflowX:"auto",marginTop:16}}>
+ <table style={{borderCollapse:"collapse",width:"100%",textAlign:"left",fontSize:"clamp(12px,1.8vw,14px)",color:ink,tableLayout:"fixed"}}>
+ <thead><tr>{titles.map((title,i)=><th key={title} style={{...hint,fontWeight:600,padding:"10px clamp(3px,1vw,10px)",background:paper,width:["32%","40%","28%"][i]}}>{title}</th>)}</tr></thead>
+ <tbody>{hits.slice(start,start+8).map(x=>{
+ const person=tab===1,product=tab>=3,name=person?x.name:product?x.title:x.customer
+ const label=person?state(x):product?tab===3?price(x):x.code:statuses[x.status]||"Chưa rõ"
+ const cell={padding:"14px clamp(3px,1vw,10px)",verticalAlign:"middle",borderBottom:line}
+ return <tr key={x.id}><td style={cell}><div style={flex}>
+ {tab===3?<div style={{width:52}}>{picture(x,48)}</div>:<div style={{background:tint,color:main,borderRadius:12,width:34,height:34,display:"grid",placeItems:"center",fontWeight:700}}>{txt(name).slice(0,1).toUpperCase()||"·"}</div>}
+ <div style={{flex:"1 1 75px"}}><b>{name||"Chưa có tên"}</b><div style={hint}>{person?[x.channel,x.label].filter(Boolean).join(" · "):product?tab===3?x.code:x.topic:types[x.kind]||"Khác"}</div></div></div></td>
+ <td style={cell}>{(person?x.need:product?x.content:x.summary)||"—"}{person&&x.next_step&&<div style={{color:main,fontWeight:600}}>Tiếp theo · {x.next_step}</div>}{product&&x.terms&&<div style={hint}>{x.terms}</div>}</td>
+ <td style={cell}><span style={{display:"inline-block",background:risk.includes(x)||label==="Chưa trả lời"?"#ffebe6":x.status==="pending"?"#fff1d2":tint,padding:"4px clamp(3px,1vw,9px)",borderRadius:9,fontWeight:600,fontSize:13}}>{label}</span>
+ <div style={hint}>{product?tab===3&&!photo(x)?"Chưa có ảnh trên Trang":"":stamp(x.waiting_since||x.last_at||x.at)}</div></td></tr>})}</tbody></table></div>}
+ {hits.length>8&&<div style={{...between,marginTop:15}}><button style={btn} disabled={!start} onClick={()=>move(start-8)}>Trước</button>{start+1}–{Math.min(start+8,hits.length)} / {hits.length}<button style={btn} disabled={start+8>=hits.length} onClick={()=>move(start+8)}>Tiếp</button></div>}
+ <div style={{...hint,marginTop:14}}>{tab===1?"Tiếp quản hoặc giao lại tại Cửa hàng → Khách hàng.":tab<3?"Duyệt tại Cửa hàng → Hôm nay. Kiểm tra tin chưa rõ trước khi gửi lại.":tab===3?"Ảnh hiển thị trên Trang và ảnh được phép gửi cho khách được duyệt riêng.":"Chỉ hiện bài HD thuộc bảng đã nối."}</div></section>
+ const info=[["Nguồn tài liệu",mode+". Nhắn “Kết nối Google Drive” để lưu tài liệu lâu dài. Cập nhật kiến thức cần chủ shop duyệt."],["Ảnh gửi khách","Nhắn “Thêm ảnh sản phẩm”, đính kèm tệp gốc và mã hàng. Kiểm tra lại danh sách tệp ở Cách chăm khách."],["Ai đang trả lời?","Cửa hàng → Khách hàng → mở hội thoại. Kiểm tra công tắc chung và riêng trước khi giao bot."],["Quy tắc tư vấn","Cách chăm khách → chọn đúng kênh, kiểm tra hồ sơ, mục Hàng và giá cùng tối đa 6 kỹ năng."],["Lưu kiểu trang","Nhắn “Đổi bàn bán hàng” kèm màu và bố cục muốn lưu. Bản xem thử chỉ áp dụng ở lần mở này."],["Tương tác Zalo","Đang soạn tin và thả cảm xúc tùy kênh và quyền VNBot. Trang này không bật hai tính năng đó."]]
+ return <Page title="Bàn bán hàng" width="wide" lang="vi"><div style={{font:"15px/1.5 Segoe UI,Arial,sans-serif",color:ink,background:paper,padding:"clamp(10px,2vw,26px)",borderRadius:22,overflowWrap:"anywhere",display:"grid",gridTemplateColumns:"minmax(0,1fr)",gap:14}}>
+ <header style={{...between,padding:"clamp(18px,3vw,30px)",color:"white",background:ink,borderRadius:18}}>
+ <div><div style={{...flex,fontSize:12,fontWeight:700,letterSpacing:1.8}}><span style={{width:10,height:10,borderRadius:10,background:gold}}/>{shop.toUpperCase()}　/　BÁN HÀNG</div>
+ <div style={{fontSize:"clamp(25px,3vw,34px)",fontWeight:650,letterSpacing:-1,margin:"6px 0 2px"}}>{tab?tabs[tab]:view==="gallery"?"Danh mục của shop":view==="tasks"?"Bàn trực khách":"Tổng quan cửa hàng"}</div>
+ <div style={{opacity:.9,fontSize:14}}>{tab?["","Xem nhu cầu và bước tiếp theo","Theo dõi việc cần quyết định","Tra cứu ảnh và bảng giá","Hướng dẫn đã nối","Xem thử màu và bố cục"][tab]:!ready(people)||!ready(work)?"Một số nguồn chưa sẵn sàng":!hasState?"Thiếu trạng thái ở một số hội thoại":risk.length?risk.length+" việc cần kiểm tra trước khi gửi lại":pending.length?pending.length+" việc đang chờ duyệt":waiting.length?waiting.length+" hội thoại chưa trả lời":"Chưa có việc khẩn trong dữ liệu đã tải"}</div></div>
+ <button style={{...btn,background:"white",color:ink}} onClick={()=>go(priority[0],priority[1])}>{priority[2]} →</button></header>
+ <nav style={{...flex,gap:4}}>{tabs.map((t,i)=><button key={t} style={{...btn,background:tab===i?main:"transparent",color:tab===i?"white":ink}} onClick={()=>go(i)}>{t}</button>)}</nav>
+ {!tab?<>{metrics}{view==="tasks"?<>{list}{progress}{charts}{shelf}{comparison}</>:view==="gallery"?<>{shelf}{comparison}{charts}{progress}{list}</>:<>{charts}{progress}{list}{shelf}{comparison}</>}</>:tab===5?<><div style={box}><div style={head}>Thử phong cách cho shop</div>
+ <div style={{...flex,margin:"14px 0"}}>{Object.keys(palettes).map(k=><button key={k} style={{...btn,background:palettes[k][1],color:"white"}} onClick={()=>paint(k)}>{color===k?"✓ ":""}{palettes[k][0]}</button>)}</div>
+ <div style={flex}>{[["overview","Tổng quan"],["tasks","Bàn trực khách"],["gallery","Tủ sản phẩm"]].map(([v,n])=><button key={v} style={chip(v===view)} onClick={()=>{show(v);go(0)}}>{n} ↗</button>)}</div></div>
+ <div style={grid(240)}>{info.map(([name,text])=><div key={name} style={box}><b>{name}</b><div style={{...hint,fontSize:14,marginTop:6}}>{text}</div></div>)}</div></>:list}
+ <div style={hint}>Chỉ xem · Số liệu tính trên các dòng đã tải, có thể gồm nhiều kênh của chủ shop. Một hội thoại có thể phát sinh nhiều việc.</div>
  </div></Page>
 }
