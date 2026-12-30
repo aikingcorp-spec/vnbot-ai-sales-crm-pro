@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "vnbot-ai-sales-crm-pro",
-  "version": "3.0.0-rc.5",
-  "description": "Cài trợ lý bán hàng qua trò chuyện. Chọn VNBot hoặc Google Drive, làm Trang theo màu thương hiệu và ghép ảnh đã duyệt để gửi đúng sản phẩm.",
+  "version": "3.0.0-rc.6",
+  "description": "Cài trợ lý bán hàng qua 5 chặng. Thử tư vấn, nhận việc, lưu Chỉ dẫn và Mục đích. Sau đó tùy chọn phiếu VNBot, brief đơn hàng, báo admin và kiểm tra khả năng gom tin, thả cảm xúc.",
   "author": {
     "name": "AIKING Group"
   },

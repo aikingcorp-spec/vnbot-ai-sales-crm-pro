@@ -18,6 +18,9 @@ export function createInteractions(host) {
         const icon=/^(cảm ơn|cảm ơn em|cảm ơn shop|cám ơn|thanks)$/.test(text)?"HEART":
           /^(ok|đồng ý|đúng rồi|xác nhận)$/.test(text)?"LIKE":null
         if (!typing && !icon) return "skip"
+        if (!typing && e.reactionMode !== undefined &&
+            !["both",icon==="HEART"?"heart":"like"].includes(e.reactionMode)) return "off"
+        if (!typing && (e.batchSensitive || e.orderContext || e.handoffPending)) return "blocked"
         if (!host.supports(e,typing?"typing":icon)) return "unsupported"
         const key=[e.account,e.threadId,e.msgId,phase].join(":")
         if (await host.claimOnce(key,[e.account,e.threadId,phase].join(":"),typing?8000:30000)!==true) return "duplicate"

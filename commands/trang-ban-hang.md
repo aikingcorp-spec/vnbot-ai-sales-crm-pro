@@ -25,6 +25,7 @@ Nếu có sản phẩm nhưng chưa chốt quyền ảnh, hỏi có trưng ảnh
 - Chỉ nối danh mục công khai. Thay __ID__ bằng ID bảng thật. Thay fields trong page-sources bằng danh sách ID cột đã duyệt thật và đổi **giá trị** của object fields tương ứng, giữ nguyên khóa logic. Bỏ cột thiếu ở cả hai nơi. Tối thiểu cần code, kind, title. Không có bảng phù hợp thì bỏ catalog khỏi page-sources, thay useCollection("catalog") bằng {status:"unavailable",records:[]}. Giữ biểu đồ khách và việc. Không dùng dữ liệu giả thay cho nguồn lỗi. Không suy ra doanh thu từ giá.
 - Chỉ dùng ảnh đã được duyệt cho Trang. Tạo danh sách pictures như [{"code":"MAU01","title":"Tên đã đối chiếu","src":"image:sp01"}] bằng dữ liệu thực đã duyệt, đúng mã và tiêu đề, một mục mỗi mã duy nhất. Dùng tên ảnh tĩnh trong mã. Truyền images dạng {"sp01":"ID tệp chat được phép"} trong save_page, có thể dùng URL ảnh công khai đã duyệt khi công cụ hỗ trợ. Không đưa link riêng hay ID tệp vào JSX. Bí danh bắt đầu bằng chữ hoặc số, chỉ chữ ASCII, số, dấu chấm, gạch dưới và gạch ngang, tối đa 64 ký tự. Tối đa 24 ảnh Trang gồm ảnh cũ theo bản thử, kiểm giới hạn thực. Nếu vượt, xin chủ chọn. Không ảnh thì pictures rỗng. Không cấp quyền gửi chỉ vì đã đưa lên Trang.
 - Kiểm JSX, các nguồn và quyền trước khi lưu. Dùng pageId cũ nếu cập nhật. Đọc lại sau lưu, kiểm tra số liệu, ảnh, tìm kiếm, hiển thị trên điện thoại. Không tạo lại nếu timeout. Trả liên kết thật, cách ghim Trang và hạn chế đã thấy. Nếu không có quyền hay cấu trúc không đúng, báo chưa xong. Nếu đổi bảng hay ảnh phải nối lại sau duyệt. Không tự ghi đè nội dung mới của người khác.
+- Giữ ticketDesk=false mặc định. Chỉ đặt ticketDesk=true khi chủ đã xác minh hồ sơ sau bước 5, chọn phiếu nâng cao và duyệt thêm tab trên Trang riêng. Chỉ đọc shop-actions, lọc mã từ đầu tóm tắt, không suy ra đơn hoàn tất hoặc admin đã nhận. Cập nhật đúng pageId, bảo toàn danh mục, ảnh, nguồn, bố cục và màu. Khi nâng cấp không tự tắt tab đã được chủ chọn trước đó.
 ~~~jsx
 /* page-sources {"people":{"collection":"shop-customers"},"work":{"collection":"shop-actions"},"catalog":{"collection":"__ID__","fields":["code","kind","title","topic","keywords","content","price","unit","terms"]}} */
 export default function Desk(){
@@ -41,7 +42,8 @@ export default function Desk(){
  const [color,paint]=useState(theme),[tab,set]=useState(0),[q,search]=useState(""),[filter,select]=useState(""),[pos,move]=useState(0)
  const [days,period]=useState(7),[picked,pick]=useState(""),[view,show]=useState(layout),[asc,sort]=useState(false)
  const [,main,ink,tint,paper,gold]=palettes[color]||palettes.pine
- const tabs=["Tổng quan","Khách hàng","Việc cần duyệt","Sản phẩm","Kiến thức","Cấu hình"]
+ const ticketDesk=false
+ const tabs=["Tổng quan","Khách hàng","Việc cần duyệt","Sản phẩm","Kiến thức","Cấu hình",...(ticketDesk?["Phiếu hỗ trợ"]:[])]
  const states=["Bot đang lo","Người đang lo","Mới, chờ duyệt","Chưa trả lời","Chưa rõ"]
  const statuses={pending:"Chờ duyệt",sent:"Đã gửi",sending:"Đang gửi",scheduled:"Đã hẹn",failed:"Lỗi gửi",unknown:"Chưa rõ",declined:"Từ chối",skipped:"Đã bỏ qua",refused:"Bị chặn"}
  const types={reply:"Phản hồi",file:"Tệp",question:"Câu hỏi",delivery:"Giao hàng",discount:"Ưu đãi",image:"Hình ảnh",follow_up:"Chăm lại",new_customer:"Khách mới",other:"Khác"}
@@ -86,11 +88,18 @@ export default function Desk(){
  const link={...btn,padding:"4px 0",background:"transparent"}
  const notice=t=><div style={{...hint,padding:"20px 0"}}>{t}</div>
  function go(t,f=""){set(t);select(f);move(0);search("");sort(false);pick("")}
- const opts=tab===1?["Tất cả",...states,"Có bước tiếp"]:tab===2?["Tất cả","Chờ duyệt","Cần kiểm tra","Đã hẹn","Đã gửi"]:tab===3?["Tất cả","Có ảnh","Chưa có ảnh","Chưa có giá"]:[]
- const base=tab===0?[...risk,...pending]:tab===1?clients:tab===2?actions:tab===3?goods:articles
- const hits=base.filter(x=>!filter||filter==="Tất cả"||(tab===1?(filter==="Có bước tiếp"?!!x.next_step:state(x)===filter):tab===2?(filter==="Cần kiểm tra"?risk.includes(x):statuses[x.status]===filter):filter==="Có ảnh"?!!photo(x):filter==="Chưa có ảnh"?!photo(x):!x.price)).filter(x=>clean([x.name,x.customer,x.channel,x.label,x.need,x.next_step,x.summary,x.title,x.topic,x.content,x.keywords,x.code].join(" ")).includes(clean(q)))
+ const ticketLabels={HT:"Thiếu thông tin",NV:"Gặp nhân viên",DH:"Kiểm đơn"}
+ const ticket=x=>{
+  if(!ticketDesk||!["question","discount","delivery","other"].includes(x.kind))return ""
+  const code=txt(x.summary).match(/^\[(HT|NV|DH)\]\s+/)?.[1]
+  return ticketLabels[code]||""
+ }
+ const cards=actions.filter(ticket),open=cards.filter(x=>x.status==="pending")
+ const opts=tab===6?["Tất cả","Chờ duyệt",...Object.values(ticketLabels),...(filter.startsWith("Chờ · ")?[filter]:[])]:tab===1?["Tất cả",...states,"Có bước tiếp"]:tab===2?["Tất cả","Chờ duyệt","Cần kiểm tra","Đã hẹn","Đã gửi"]:tab===3?["Tất cả","Có ảnh","Chưa có ảnh","Chưa có giá"]:[]
+ const base=tab===6?[...open,...cards.filter(x=>x.status!=="pending")]:tab===0?[...risk,...pending]:tab===1?clients:tab===2?actions:tab===3?goods:articles
+ const hits=base.filter(x=>!filter||filter==="Tất cả"||(tab===6?(filter==="Chờ duyệt"?x.status==="pending":filter.startsWith("Chờ · ")?x.status==="pending"&&ticket(x)===filter.slice(6):ticket(x)===filter):tab===1?(filter==="Có bước tiếp"?!!x.next_step:state(x)===filter):tab===2?(filter==="Cần kiểm tra"?risk.includes(x):statuses[x.status]===filter):filter==="Có ảnh"?!!photo(x):filter==="Chưa có ảnh"?!photo(x):!x.price)).filter(x=>clean([x.name,x.customer,x.channel,x.label,x.need,x.next_step,x.summary,x.title,x.topic,x.content,x.keywords,x.code].join(" ")).includes(clean(q)))
  if(asc)hits.sort((a,b)=>txt(a.name||a.customer||a.title).localeCompare(txt(b.name||b.customer||b.title),"vi"))
- const start=pos<hits.length?pos:0,source=tab===1?people:tab<3?work:catalog
+ const start=pos<hits.length?pos:0,source=tab===1?people:tab<3||tab===6?work:catalog
  const counts=[[people,clients.length,"Hội thoại",1,"","Toàn bộ đã tải"],[people,waiting.length,"Chưa trả lời",1,"Chưa trả lời","Cần phản hồi"],[work,pending.length,"Chờ duyệt",2,"Chờ duyệt","Việc của chủ shop"],[work,risk.length,"Cần kiểm tra",2,"Cần kiểm tra","Lỗi hoặc chưa rõ"]]
  const priority=risk.length?[2,"Cần kiểm tra","Kiểm tra kết quả gửi"]:pending.length?[2,"Chờ duyệt","Xem việc chờ duyệt"]:waiting.length?[1,"Chưa trả lời","Xem khách đang chờ"]:[1,"","Xem hội thoại"]
  const picture=(p,size)=><div style={{borderRadius:12,background:tint,overflow:"hidden",width:"100%",height:size,display:"grid",alignItems:"center",textAlign:"center",color:main,fontSize:13,fontWeight:700}}>
@@ -158,10 +167,10 @@ export default function Desk(){
  <div style={{...grid(135),gap:6}}>{flow.map(([label,n,f],i)=><button key={label} style={{...btn,...between,background:paper,color:ink,padding:"7px 10px"}} onClick={()=>go(2,f)}><span><span style={{color:[gold,colors[1],main,colors[3]][i]}}>● </span>{label}</span><b>{n}</b></button>)}</div>
  {actions.length>flow.reduce((s,b)=>s+b[1],0)&&<small style={hint}>Phần xám · Các trạng thái khác</small>}</>}{route}
  </section>
- const titles=tab===1?["Khách hàng","Nhu cầu và bước tiếp","Tình trạng"]:tab===2||!tab?["Khách hàng","Việc cần làm","Kết quả"]:tab===3?["Sản phẩm","Mô tả và điều kiện","Giá bán"]:["Chủ đề","Nội dung","Mã"]
+ const titles=tab===6?["Khách hàng","Tóm tắt và việc cần quyết","Trạng thái VNBot"]:tab===1?["Khách hàng","Nhu cầu và bước tiếp","Tình trạng"]:tab===2||!tab?["Khách hàng","Việc cần làm","Kết quả"]:tab===3?["Sản phẩm","Mô tả và điều kiện","Giá bán"]:["Chủ đề","Nội dung","Mã"]
  const list=<section style={box}><div style={between}>
  <div style={head}>{tab===0?"Ưu tiên xử lý":tabs[tab]}{ready(source)?" · "+hits.length:""}</div>
- <div style={{...flex,maxWidth:"100%"}}><input aria-label="Tìm kiếm" placeholder={tab<3?"Tìm khách hoặc nội dung…":"Tìm mã hoặc từ khóa…"} style={{font:"inherit",fontSize:14,padding:"9px 12px",border:line,color:ink,background:paper,borderRadius:10,width:"min(100%,250px)",boxSizing:"border-box"}} value={q} onChange={e=>{search(e.target.value);move(0)}}/>
+ <div style={{...flex,maxWidth:"100%"}}><input aria-label="Tìm kiếm" placeholder={tab<3||tab===6?"Tìm khách hoặc nội dung…":"Tìm mã hoặc từ khóa…"} style={{font:"inherit",fontSize:14,padding:"9px 12px",border:line,color:ink,background:paper,borderRadius:10,width:"min(100%,250px)",boxSizing:"border-box"}} value={q} onChange={e=>{search(e.target.value);move(0)}}/>
  <button style={chip(asc)} onClick={()=>{sort(!asc);move(0)}}>Tên A–Z</button></div></div>
  {opts.length>0&&<div style={{...flex,marginTop:12,gap:5}}>{opts.map(f=><button key={f} onClick={()=>{select(f);move(0)}} style={chip((filter||"Tất cả")===f)}>{f}</button>)}</div>}
  {!ready(source)?notice(warn(source)):!hits.length?notice(q||filter?"Không có kết quả phù hợp.":!tab?"Chưa có việc cần duyệt hoặc lỗi gửi trong nhật ký đã tải.":"Chưa có dữ liệu trong mục này."):
@@ -169,25 +178,29 @@ export default function Desk(){
  <table style={{borderCollapse:"collapse",width:"100%",textAlign:"left",fontSize:"clamp(12px,1.8vw,14px)",color:ink,tableLayout:"fixed"}}>
  <thead><tr>{titles.map((title,i)=><th key={title} style={{...hint,fontWeight:600,padding:"10px clamp(3px,1vw,10px)",background:paper,width:["32%","40%","28%"][i]}}>{title}</th>)}</tr></thead>
  <tbody>{hits.slice(start,start+8).map(x=>{
- const person=tab===1,product=tab>=3,name=person?x.name:product?x.title:x.customer
+ const person=tab===1,product=tab===3||tab===4,name=person?x.name:product?x.title:x.customer
  const label=person?state(x):product?tab===3?price(x):x.code:statuses[x.status]||"Chưa rõ"
  const cell={padding:"14px clamp(3px,1vw,10px)",verticalAlign:"middle",borderBottom:line}
  return <tr key={x.id}><td style={cell}><div style={flex}>
  {tab===3?<div style={{width:52}}>{picture(x,48)}</div>:<div style={{background:tint,color:main,borderRadius:12,width:34,height:34,display:"grid",placeItems:"center",fontWeight:700}}>{txt(name).slice(0,1).toUpperCase()||"·"}</div>}
- <div style={{flex:"1 1 75px"}}><b>{name||"Chưa có tên"}</b><div style={hint}>{person?[x.channel,x.label].filter(Boolean).join(" · "):product?tab===3?x.code:x.topic:types[x.kind]||"Khác"}</div></div></div></td>
- <td style={cell}>{(person?x.need:product?x.content:x.summary)||"—"}{person&&x.next_step&&<div style={{color:main,fontWeight:600}}>Tiếp theo · {x.next_step}</div>}{product&&x.terms&&<div style={hint}>{x.terms}</div>}</td>
+ <div style={{flex:"1 1 75px"}}><b>{name||"Chưa có tên"}</b><div style={hint}>{person?[x.channel,x.label].filter(Boolean).join(" · "):product?tab===3?x.code:x.topic:ticket(x)||types[x.kind]||"Khác"}</div></div></div></td>
+ <td style={cell}>{tab===6?<div style={{whiteSpace:"pre-wrap"}}>{txt(x.summary).slice(4).trim()}</div>:((person?x.need:product?x.content:x.summary)||"—")}{person&&x.next_step&&<div style={{color:main,fontWeight:600}}>Tiếp theo · {x.next_step}</div>}{product&&x.terms&&<div style={hint}>{x.terms}</div>}</td>
  <td style={cell}><span style={{display:"inline-block",background:risk.includes(x)||label==="Chưa trả lời"?"#ffebe6":x.status==="pending"?"#fff1d2":tint,padding:"4px clamp(3px,1vw,9px)",borderRadius:9,fontWeight:600,fontSize:13}}>{label}</span>
  <div style={hint}>{product?tab===3&&!photo(x)?"Chưa có ảnh trên Trang":"":stamp(x.waiting_since||x.last_at||x.at)}</div></td></tr>})}</tbody></table></div>}
  {hits.length>8&&<div style={{...between,marginTop:15}}><button style={btn} disabled={!start} onClick={()=>move(start-8)}>Trước</button>{start+1}–{Math.min(start+8,hits.length)} / {hits.length}<button style={btn} disabled={start+8>=hits.length} onClick={()=>move(start+8)}>Tiếp</button></div>}
- <div style={{...hint,marginTop:14}}>{tab===1?"Tiếp quản hoặc giao lại tại Cửa hàng → Khách hàng.":tab<3?"Duyệt tại Cửa hàng → Hôm nay. Kiểm tra tin chưa rõ trước khi gửi lại.":tab===3?"Ảnh hiển thị trên Trang và ảnh được phép gửi cho khách được duyệt riêng.":"Chỉ hiện bài HD thuộc bảng đã nối."}</div></section>
+ <div style={{...hint,marginTop:14}}>{tab===6?"Mở Hôm nay để xử lý. Trạng thái việc không xác nhận admin đã nhận hay đơn đã chốt.":tab===1?"Tiếp quản hoặc giao lại tại Cửa hàng → Khách hàng.":tab<3?"Duyệt tại Cửa hàng → Hôm nay. Kiểm tra tin chưa rõ trước khi gửi lại.":tab===3?"Ảnh hiển thị trên Trang và ảnh được phép gửi cho khách được duyệt riêng.":"Chỉ hiện bài HD thuộc bảng đã nối."}</div></section>
  const info=[["Nguồn tài liệu",mode+". Nhắn “Kết nối Google Drive” để lưu tài liệu lâu dài. Cập nhật kiến thức cần chủ shop duyệt."],["Ảnh gửi khách","Nhắn “Thêm ảnh sản phẩm”, đính kèm tệp gốc và mã hàng. Kiểm tra lại danh sách tệp ở Cách chăm khách."],["Ai đang trả lời?","Cửa hàng → Khách hàng → mở hội thoại. Kiểm tra công tắc chung và riêng trước khi giao bot."],["Quy tắc tư vấn","Cách chăm khách → chọn đúng kênh, kiểm tra hồ sơ, mục Hàng và giá cùng tối đa 6 kỹ năng."],["Lưu kiểu trang","Nhắn “Đổi bàn bán hàng” kèm màu và bố cục muốn lưu. Bản xem thử chỉ áp dụng ở lần mở này."],["Tương tác Zalo","Đang soạn tin và thả cảm xúc tùy kênh và quyền VNBot. Trang này không bật hai tính năng đó."]]
  return <Page title="Bàn bán hàng" width="wide" lang="vi"><div style={{font:"15px/1.5 Segoe UI,Arial,sans-serif",color:ink,background:paper,padding:"clamp(10px,2vw,26px)",borderRadius:22,overflowWrap:"anywhere",display:"grid",gridTemplateColumns:"minmax(0,1fr)",gap:14}}>
  <header style={{...between,padding:"clamp(18px,3vw,30px)",color:"white",background:ink,borderRadius:18}}>
  <div><div style={{...flex,fontSize:12,fontWeight:700,letterSpacing:1.8}}><span style={{width:10,height:10,borderRadius:10,background:gold}}/>{shop.toUpperCase()}　/　BÁN HÀNG</div>
  <div style={{fontSize:"clamp(25px,3vw,34px)",fontWeight:650,letterSpacing:-1,margin:"6px 0 2px"}}>{tab?tabs[tab]:view==="gallery"?"Danh mục của shop":view==="tasks"?"Bàn trực khách":"Tổng quan cửa hàng"}</div>
- <div style={{opacity:.9,fontSize:14}}>{tab?["","Xem nhu cầu và bước tiếp theo","Theo dõi việc cần quyết định","Tra cứu ảnh và bảng giá","Hướng dẫn đã nối","Xem thử màu và bố cục"][tab]:!ready(people)||!ready(work)?"Một số nguồn chưa sẵn sàng":!hasState?"Thiếu trạng thái ở một số hội thoại":risk.length?risk.length+" việc cần kiểm tra trước khi gửi lại":pending.length?pending.length+" việc đang chờ duyệt":waiting.length?waiting.length+" hội thoại chưa trả lời":"Chưa có việc khẩn trong dữ liệu đã tải"}</div></div>
+ <div style={{opacity:.9,fontSize:14}}>{tab?["","Xem nhu cầu và bước tiếp theo","Theo dõi việc cần quyết định","Tra cứu ảnh và bảng giá","Hướng dẫn đã nối","Xem thử màu và bố cục","Tóm tắt cho chủ shop · Chỉ xem"][tab]:!ready(people)||!ready(work)?"Một số nguồn chưa sẵn sàng":!hasState?"Thiếu trạng thái ở một số hội thoại":risk.length?risk.length+" việc cần kiểm tra trước khi gửi lại":pending.length?pending.length+" việc đang chờ duyệt":waiting.length?waiting.length+" hội thoại chưa trả lời":"Chưa có việc khẩn trong dữ liệu đã tải"}</div></div>
  <button style={{...btn,background:"white",color:ink}} onClick={()=>go(priority[0],priority[1])}>{priority[2]} →</button></header>
  <nav style={{...flex,gap:4}}>{tabs.map((t,i)=><button key={t} style={{...btn,background:tab===i?main:"transparent",color:tab===i?"white":ink}} onClick={()=>go(i)}>{t}</button>)}</nav>
+ {ticketDesk&&(tab===0||tab===6)&&ready(work)&&<section style={{...box,...between}}>
+ <div><b style={head}>Phiếu chờ · {open.length}</b><div style={hint}>Theo các việc đã gắn mã trong Hôm nay</div></div>
+ <div style={flex}>{Object.values(ticketLabels).map(label=><button key={label} style={btn} onClick={()=>go(6,"Chờ · "+label)}>{label} · {open.filter(x=>ticket(x)===label).length}</button>)}</div>
+ <button style={chip(true)} onClick={()=>go(6,"Chờ duyệt")}>Xem phiếu chờ →</button></section>}
  {!tab?<>{metrics}{view==="tasks"?<>{list}{progress}{charts}{shelf}{comparison}</>:view==="gallery"?<>{shelf}{comparison}{charts}{progress}{list}</>:<>{charts}{progress}{list}{shelf}{comparison}</>}</>:tab===5?<><div style={box}><div style={head}>Thử phong cách cho shop</div>
  <div style={{...flex,margin:"14px 0"}}>{Object.keys(palettes).map(k=><button key={k} style={{...btn,background:palettes[k][1],color:"white"}} onClick={()=>paint(k)}>{color===k?"✓ ":""}{palettes[k][0]}</button>)}</div>
  <div style={flex}>{[["overview","Tổng quan"],["tasks","Bàn trực khách"],["gallery","Tủ sản phẩm"]].map(([v,n])=><button key={v} style={chip(v===view)} onClick={()=>{show(v);go(0)}}>{n} ↗</button>)}</div></div>

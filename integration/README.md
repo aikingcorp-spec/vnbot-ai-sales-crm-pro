@@ -5,3 +5,20 @@
 - Gọi composing một lần khi thật sự bắt đầu tạo câu trả lời sau gộp tin. Gọi afterReply khi đã xác nhận gửi thành công cho đúng tin trong cùng hội thoại. Không buộc phải trả lời để tạo reaction. Chỉ thả tim cho lời cảm ơn, thích cho xác nhận rõ. Không dùng với khiếu nại, từ chối, giá, thanh toán, tin hệ thống hoặc nhóm.
 - claimOnce phải chiếm khóa bền vững, nguyên tử xuyên tiến trình và áp hạn theo hội thoại (8 giây typing, 30 giây reaction). Giữ khóa nếu kết quả chưa rõ. Không thử lại. Cần thời hạn gọi và cách ly lỗi để tin chính không bị chặn. Không sử dụng kho nhớ tạm của bài thử làm triển khai thật.
 - Kiểm thử bằng node --test integration/interaction.test.mjs. Trước triển khai thật cần kiểm tra SDK, ngắt kết nối, giành quyền, phát lại và xác nhận bằng tài khoản thử sau khi được duyệt.
+
+## RC6 · Gắn vào hệ thống nhận tin khi được duyệt
+
+Phần này dành cho đội vận hành. Lệnh nang-cao không chạy JavaScript. Không có máy chủ hoặc bộ hẹn giờ chạy sẵn, không cần cấp thông tin đăng nhập cho plugin. Bộ tích hợp yêu cầu công cụ nội bộ đã được cấp quyền, dữ liệu phạm vi tin cậy và kết nối do VNBot quản lý. Nếu thiếu thì giữ tắt.
+
+### Gom tin
+- Khởi tạo advancedCare(db) trong host với một DatabaseSync riêng trên Node 24, lưu bền thay vì bộ nhớ tạm. Không dùng cơ sở dữ liệu shop thật cho test. Ledger chỉ dùng tham chiếu mờ, không truyền nội dung tin hay số liên hệ. Giới hạn truy cập, chính sách lưu, đối soát và xóa theo thời hạn chống trùng do bên vận hành quản lý.
+- Sau khi lưu tin đến và trước khi tạo lượt AI, gọi ingest trong khóa của một hội thoại. Chỉ truyền sự kiện đã kiểm chứng. Dùng space, account, chat, event, revision, seconds cùng các cờ trong bộ thử. revision đổi khi cấu hình hoặc quyền thay đổi. Sự kiện self/system không được đặt lại đồng hồ. native đi đường mặc định. held không được chạy song song đường mặc định. ignore và duplicate không phản hồi. urgent chuyển ngay cho luồng dừng hoặc nhân viên. review giữ để đối soát. Khi tắt, thu hồi quyền hoặc người thật vào, gọi cancel cả khi không có tin mới.
+- Bộ hẹn giờ của host gọi flush sau hạn, khi khởi động lại và định kỳ để không mất việc. withChat phải chia sẻ khóa với đường nhận tin và đọc lại trạng thái, sự kiện cuối, hạn và quyền mới nhất. enqueueRun nạp đúng danh sách sự kiện theo thứ tự chỉ trong cùng phạm vi, dùng id chống lặp, trả {accepted:true,id} sau khi hàng đợi bền đã ghi. Đây là một lượt AI chứ chưa phải tin ra. Kiểm tra lần cuối ngay trước gửi. Nếu tin mới đến trong lúc soạn, chặn nháp cũ và giữ ngữ cảnh cho lượt sau. Không để hai bộ gom cùng chạy.
+- Nếu ngắt giữa chừng, kiểm các dòng claimed, cancelled, uncertain và đối soát với hệ thống gốc trước khi xử lý. Không phát lại mù. Tích hợp nhiều máy cần kho giao dịch dùng chung, không tạo một SQLite độc lập cho từng máy.
+
+### Thông báo sau khi ghi phiếu
+- Chỉ dùng khi chủ duyệt riêng chuyển tự động và đã xác minh đích nội bộ. Host nhận sự kiện tạo phiếu đã commit, gọi notify(ticket,host). Không chạy bằng lịch quét tên, màn hình, lệnh khách hoặc sự kiện thử. Không bật chuyển tay đồng thời. Dùng withTicket để lấy phiếu, chính sách và đích do máy chủ xác minh, giữ khóa đến hết thao tác. Mã phiếu phải duy nhất trong phạm vi. Đối chiếu ví dụ giả lập trong advanced-care.test.mjs.
+- sendAdmin phải xác minh lại quyền và chính sách ngay khi gửi qua cổng hiện có, giới hạn thời gian, trả đúng account, chat, messageId và accepted. Nhóm chỉ nhận thông báo loại phiếu. Admin riêng chỉ nhận mã và lượng khi đã xác nhận bản cuối, có duyệt trường và mã thuộc danh mục. Nội dung chi tiết ở VNBot. Không dùng chuỗi từ mô hình làm trường tin cậy. Giữ sổ chống lặp ngay cả khi timeout. Tách thông báo lỗi khỏi xử lý chính của khách.
+- Reaction dùng createInteractions với reactionMode heart, like hoặc both khi chủ chọn. Tắt bằng reactions=false. Đặt batchSensitive, orderContext và handoffPending theo cả ngữ cảnh, không chỉ tin cuối. Không cho phép phản ứng nếu chưa xác định được mức nhạy cảm. Không phát tin nhắn thay cảm xúc.
+
+Kiểm tra cục bộ từ thư mục gốc bằng node --test integration/*.test.mjs tests/*.test.mjs với Node 24. Các bộ thử không kết nối Zalo hay mở phiên thật.
